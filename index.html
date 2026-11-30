@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -157,6 +158,8 @@ h1 {
   margin-bottom: 35px;
 }
 
+/* Original door design preserved */
+
 .doors {
   max-width: 680px;
   margin: 0 auto;
@@ -186,6 +189,32 @@ h1 {
   cursor: not-allowed;
   opacity: .55;
   background: #e9e0d4;
+}
+
+/* New countdown styling */
+
+.countdown {
+  margin: 0 auto 25px;
+  text-align: center;
+  color: var(--green);
+  font-family: Georgia, serif;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.countdown-time {
+  display: block;
+  color: var(--burgundy);
+  font-size: 23px;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-date {
+  display: block;
+  color: var(--brown);
+  font-size: 13px;
+  font-style: italic;
 }
 
 footer {
@@ -240,11 +269,11 @@ footer {
 
       <p>
         There are probably things I don't say enough,
-        really fun surprises and even just warm reminders to (hopefully) 
+        really fun surprises and even just warm reminders to (hopefully)
         make your heart beat even just a tiny little bit faster (♡ˊ͈ ꒳ ˋ͈) <br>
-        I truly hope this little calendar show you how important you truly are to me 
-        and I will forever be grateful for having you in my life 
-        
+        I truly hope this little calendar show you how important you truly are to me
+        and I will forever be grateful for having you in my life
+
         <br>(made by MEEEEE MYSELF AND I -> your wonderful girlfriend hehe)
       </p>
 
@@ -283,6 +312,16 @@ footer {
     One new surprise each day. ♡
   </p>
 
+  <!-- Countdown added above the doors -->
+
+  <div class="countdown" id="countdown">
+    Unlock next door in...
+    <span class="countdown-time" id="countdown-time">
+      00:00:00:00
+    </span>
+    <span class="countdown-date" id="countdown-date"></span>
+  </div>
+
   <div class="doors" id="doors"></div>
 </section>
 
@@ -293,25 +332,115 @@ footer {
 <script>
 const doors = document.getElementById("doors");
 
-function isUnlocked(day) {
-  return true; // TEMPORARY: unlock all doors for testing
+const countdown = document.getElementById("countdown");
+const countdownTime = document.getElementById("countdown-time");
+const countdownDate = document.getElementById("countdown-date");
 
-  const now = new Date();
+// Always use Paris local time, including automatic daylight-saving changes.
+const TIMEZONE = "Europe/Paris";
+const YEAR = 2026;
 
-  if (now.getFullYear() > 2026) return true;
-  if (now.getFullYear() < 2026) return false;
-  if (now.getMonth() < 11) return false;
-  if (now.getMonth() > 11) return true;
+// Convert a Paris calendar date and time into an exact timestamp.
+// This uses the IANA timezone database through Intl.
+function parisMidnight(day) {
+  const target = {
+    year: YEAR,
+    month: 12,
+    day: day,
+    hour: 0,
+    minute: 0,
+    second: 0
+  };
 
-  return now.getDate() >= day;
+  let timestamp = Date.UTC(
+    target.year,
+    target.month - 1,
+    target.day,
+    0, 0, 0
+  );
+
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  });
+
+  // Correct the UTC estimate using the actual Paris timezone offset.
+  for (let i = 0; i < 4; i++) {
+    const parts = formatter.formatToParts(new Date(timestamp));
+    const values = {};
+
+    for (const part of parts) {
+      if (part.type !== "literal") {
+        values[part.type] = Number(part.value);
+      }
+    }
+
+    const representedAsUTC = Date.UTC(
+      values.year,
+      values.month - 1,
+      values.day,
+      values.hour,
+      values.minute,
+      values.second
+    );
+
+    const difference =
+      Date.UTC(
+        target.year,
+        target.month - 1,
+        target.day,
+        target.hour,
+        target.minute,
+        target.second
+      ) - representedAsUTC;
+
+    timestamp += difference;
+
+    if (difference === 0) break;
+  }
+
+  return timestamp;
 }
 
+// Get the current date in Paris.
+function getParisDate() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIMEZONE,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(new Date());
+
+  const values = {};
+
+  parts.forEach(part => {
+    if (part.type !== "literal") {
+      values[part.type] = Number(part.value);
+    }
+  });
+
+  return values;
+}
+
+// Determine whether a particular door is unlocked.
+function isUnlocked(day) {
+  const now = Date.now();
+
+  return now >= parisMidnight(day);
+}
+
+// Create all 24 doors.
 for (let day = 1; day <= 24; day++) {
   const button = document.createElement("button");
 
   button.className = "door";
   button.textContent = day;
-  button.disabled = !isUnlocked(day);
 
   button.addEventListener("click", () => {
     if (isUnlocked(day)) {
@@ -320,12 +449,103 @@ for (let day = 1; day <= 24; day++) {
     }
   });
 
-  if (!isUnlocked(day)) {
-    button.title = "This little door isn't ready yet ♡";
-  }
-
   doors.appendChild(button);
 }
+
+// Update door states and countdown.
+function updateCalendar() {
+  const now = Date.now();
+  const parisDate = getParisDate();
+
+  // Refresh every door.
+  document.querySelectorAll(".door").forEach((button, index) => {
+    const day = index + 1;
+    const unlocked = isUnlocked(day);
+
+    button.disabled = !unlocked;
+
+    if (!unlocked) {
+      button.title = "This little door isn't ready yet ♡";
+    } else {
+      button.title = "Open your little surprise ♡";
+    }
+  });
+
+  // Before December 2026.
+  if (
+    parisDate.year < YEAR ||
+    (parisDate.year === YEAR && parisDate.month < 12)
+  ) {
+    const nextUnlock = parisMidnight(1);
+    updateCountdown(nextUnlock, "December 1st, 2026 ♡");
+    return;
+  }
+
+  // After December 2026 or after all 24 doors have opened.
+  if (
+    parisDate.year > YEAR ||
+    (parisDate.year === YEAR &&
+      parisDate.month === 12 &&
+      parisDate.day >= 24 &&
+      now >= parisMidnight(24))
+  ) {
+    countdown.innerHTML = `
+      All 24 little doors are now unlocked ♡
+    `;
+    return;
+  }
+
+  // Find the next door that has not unlocked yet.
+  let nextDay = 1;
+
+  while (nextDay <= 24 && now >= parisMidnight(nextDay)) {
+    nextDay++;
+  }
+
+  if (nextDay > 24) {
+    countdown.innerHTML = `
+      All 24 little doors are now unlocked ♡
+    `;
+    return;
+  }
+
+  const nextUnlock = parisMidnight(nextDay);
+
+  const dateLabel = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIMEZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  }).format(new Date(nextUnlock));
+
+  updateCountdown(nextUnlock, dateLabel + " at midnight in Paris ♡");
+}
+
+// Display the countdown.
+function updateCountdown(targetTime, label) {
+  const remaining = Math.max(0, targetTime - Date.now());
+
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  countdown.innerHTML = `
+    Unlock next door in...
+    <span class="countdown-time">
+      ${String(days).padStart(2, "0")}:
+      ${String(hours).padStart(2, "0")}:
+      ${String(minutes).padStart(2, "0")}:
+      ${String(seconds).padStart(2, "0")}
+    </span>
+    <span class="countdown-date">${label}</span>
+  `;
+}
+
+// Update immediately and every second.
+updateCalendar();
+setInterval(updateCalendar, 1000);
+
 </script>
 
 </body>
