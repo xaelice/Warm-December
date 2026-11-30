@@ -82,6 +82,8 @@ h1 {
   margin: 0 auto;
 }
 
+/* Vintage love letter illustration */
+
 .illustration {
   margin: 30px auto 20px;
   width: 115px;
@@ -93,9 +95,35 @@ h1 {
 }
 
 .envelope {
-  font-size: 75px;
-  filter: drop-shadow(0 5px 8px rgba(0,0,0,0.2));
+  width: 65px;
+  height: 48px;
+  position: relative;
+  background: #e9d8bd;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  box-shadow: 0 5px 8px rgba(0,0,0,0.2);
   animation: float 3s ease-in-out infinite;
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f3e7d4;
+  clip-path: polygon(0 0, 50% 58%, 100% 0);
+  border-bottom: 1px solid #c9aa79;
+}
+
+.envelope::after {
+  content: "♥";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -35%);
+  color: var(--burgundy);
+  font-family: Georgia, serif;
+  font-size: 19px;
+  z-index: 2;
 }
 
 @keyframes float {
@@ -249,14 +277,14 @@ h1 {
   <h1>A compliment generator</h1>
 
   <p class="intro">
-    Today is LUCKY NUMBER 22 and you're my extra 2 (your birthday)
-For the days when you need a little reminder
-    of how wonderful you are.
+    Today is...LUCKY NUMBER 22 and you're my extra 2 (also your birthday number)<br>
+    For the days when you need a little reminder
+    of how wonderful you are.<br>
     Here are some things I hope you never forget. ♡
   </p>
 
   <div class="illustration">
-    <div class="envelope">💌</div>
+    <div class="envelope"></div>
   </div>
 
   <hr class="divider">
@@ -264,7 +292,7 @@ For the days when you need a little reminder
   <p class="instruction">
     Every little message is something I want you to know.
     <br>
-    Click below to open one.
+    Click below to open one!
   </p>
 
   <div class="compliment-card">
@@ -300,9 +328,9 @@ For the days when you need a little reminder
     <div class="bottom-heart">♡</div>
 
     <p>
-      And just in case nobody has told you today:
+      And just in case no one has told you today:
       <br>
-      I am really, really lucky to have you.
+      I am really really lucky to have you. :3
     </p>
 
     <p style="color: var(--gold);">
@@ -322,12 +350,12 @@ For the days when you need a little reminder
 const compliments = [
 
   {
-    text: "You make ordinary days feel like something worth remembering.",
+    text: "You're a 10/10, even when you look like you've been spinning in a washing machine.",
     category: "YOUR PRESENCE"
   },
 
   {
-    text: "I hope you know how handsome you are, even when you don't see it yourself.",
+    text: "I hope you know how handsome you areeeee",
     category: "A LITTLE ADMIRATION"
   },
 
@@ -337,7 +365,7 @@ const compliments = [
   },
 
   {
-    text: "You deserve the same kindness and love that you give to others.",
+    text: "You are my favourite human being. No competition.",
     category: "A LITTLE REMINDER"
   },
 
@@ -347,72 +375,72 @@ const compliments = [
   },
 
   {
-    text: "You don't have to be perfect to be someone incredibly special.",
+    text: "You don't need to accomplish anything today to deserve love.",
     category: "A LITTLE REMINDER"
   },
 
   {
-    text: "Your laugh is one of my favourite sounds in the entire world.",
+    text: "Your voice is one of my favourite sounds.",
     category: "LITTLE THINGS"
   },
 
   {
-    text: "I admire the person you are and the person you're becoming.",
+    text: "Even on your worst days, you're still my favourite person.",
     category: "YOUR GROWTH"
   },
 
   {
-    text: "Even on your difficult days, you are still someone worth loving.",
+    text: "I'm proud of you for making it through days nobody else knows were difficult.",
     category: "YOUR HEART"
   },
 
   {
-    text: "You make me feel like the luckiest girl just by being you.",
+    text: "I would still pick you if you were a worm. We'd work something out.",
     category: "MY FAVOURITE PERSON"
   },
 
   {
-    text: "I hope you never feel like you have to change who you are to be enough.",
+    text: "If I could leave one thing in your pocket every morning, it would be a reminder of how loved you are.",
     category: "A LITTLE REMINDER"
   },
 
   {
-    text: "There is something so comforting about simply knowing you're there.",
+    text: "Thank you for letting me love you.",
     category: "YOUR PRESENCE"
   },
 
   {
-    text: "I could listen to you talk about the things you love for hours.",
+    text: "I hope you never underestimate how much happiness you bring into my life.",
     category: "LITTLE THINGS"
   },
 
   {
-    text: "You have no idea how many times you've made my day better.",
+    text: "I think the moon would be a little jealous of how much I look at you.",
     category: "YOUR MAGIC"
   },
 
   {
-    text: "I am proud of you, including all the little things you think nobody notices.",
+    text: "I hope your pillow is cold on both sides tonight. You deserve it.",
     category: "YOUR GROWTH"
   },
 
   {
-    text: "You deserve a love that makes you feel safe, appreciated and understood.",
+    text: "You're someone's favourite notification. Mine, specifically.",
     category: "YOUR HEART"
   },
 
   {
-    text: "If I could choose my favourite person all over again, I'd still choose you.",
+    text: "If I could choose my favourite person all over again, I would still choose you.",
     category: "MY FAVOURITE PERSON"
   },
 
   {
-    text: "You make my world a little softer and a whole lot happier.",
+    text: "You make my world a little softer and a lot lot happier.",
     category: "YOUR PRESENCE"
   },
 
   {
-    text: "I hope you see even a little of the wonderful person that I see in you.",
+    text: "Official reminder: you're ridiculously adorable.",
     category: "A LITTLE REMINDER"
   },
 
@@ -459,7 +487,6 @@ function newCompliment() {
 
   compliment.classList.remove("show");
 
-  // Restart the reveal animation
   void compliment.offsetWidth;
 
   compliment.textContent = selected.text;
