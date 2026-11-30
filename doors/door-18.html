@@ -1,92 +1,472 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>December 18th ♡</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<title>A Little Memory Game ♡</title>
 
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(160deg, #304b3d, #1c3027);
-      color: #f8f1e6;
-      font-family: Georgia, serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 25px;
-      box-sizing: border-box;
-    }
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
 
-    .content {
-      max-width: 550px;
-      width: 100%;
-      padding: 40px 25px;
-      border: 1px solid rgba(212, 185, 142, 0.4);
-      background: rgba(248, 241, 230, 0.06);
-      border-radius: 6px;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    .date {
-      color: #d4b98e;
-      letter-spacing: 4px;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
+body {
+  margin: 0;
+  padding: 30px 14px;
+  min-height: 100vh;
+  background: #26372c;
+  color: #f7f0e5;
+  font-family: 'Lora', serif;
+}
 
-    h1 {
-      font-size: 42px;
-      font-weight: normal;
-      margin: 25px 0;
-    }
+.game {
+  max-width: 460px;
+  margin: 15px auto;
+  padding: 25px 16px;
+  background: #35483a;
+  border: 1px solid #c9aa79;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+}
 
-    .message {
-      font-family: 'Lora', serif;
-      font-size: 15px;
-      line-height: 2;
-      color: #f1e7d7;
-    }
+h1 {
+  text-align: center;
+  color: #d8bd91;
+  font-size: 27px;
+  font-weight: 500;
+}
 
-    .decoration {
-      color: #d4b98e;
-      letter-spacing: 8px;
-      margin: 30px 0;
-    }
+.intro {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.9;
+}
 
-    a {
-      color: #d4b98e;
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 1px;
-    }
+.subtitle {
+  text-align: center;
+  color: #c9aa79;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 22px 0;
+}
 
-    a:hover {
-      color: #fff;
-    }
-  </style>
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 22px auto;
+  max-width: 300px;
+  text-align: center;
+}
+
+.stat {
+  font-size: 11px;
+  color: #d8bd91;
+}
+
+.stat strong {
+  display: block;
+  font-size: 19px;
+  margin-top: 6px;
+  color: #fff8ee;
+  font-weight: normal;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  max-width: 330px;
+  margin: 25px auto;
+}
+
+.card {
+  aspect-ratio: 1;
+  border: 1px solid #c9aa79;
+  border-radius: 10px;
+  background: #26372c;
+  color: #f7f0e5;
+  font-size: clamp(24px, 7vw, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  user-select: none;
+  padding: 0;
+}
+
+.card:hover:not(.matched):not(.revealed) {
+  background: #52634e;
+  transform: translateY(-2px);
+}
+
+.card.revealed {
+  background: #f7f0e5;
+  border-color: #c9aa79;
+  cursor: default;
+}
+
+.card.matched {
+  background: #52634e;
+  border: 2px solid #c9aa79;
+  cursor: default;
+  animation: match 0.3s ease;
+}
+
+.card:disabled {
+  opacity: 1;
+}
+
+@keyframes match {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+.card-back {
+  font-size: 25px;
+  color: #c9aa79;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+button.restart {
+  padding: 13px 25px;
+  border: none;
+  border-radius: 25px;
+  background: #813e48;
+  color: #fff8ee;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button.restart:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+#message {
+  min-height: 45px;
+  text-align: center;
+  color: #e3c99c;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+.note {
+  text-align: center;
+  color: #c9aa79;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+a {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #d8bd91;
+  font-size: 13px;
+}
+
+@media (max-width: 350px) {
+  .grid {
+    gap: 6px;
+  }
+}
+</style>
 </head>
 
 <body>
-  <main class="content">
-    <p class="date">December 18th</p>
 
-    <h1>A little beginning ♡</h1>
+<div class="game">
 
-    <div class="decoration">✦ ✧ ✦</div>
+  <h1>A little memory game ♡</h1>
 
-    <p class="message">
-      Your first little surprise goes here.
-      <br><br>
-      I'll put something special here for you soon ( •̯́ ₃ •̯̀).
-    </p>
+  <p class="intro">
+    Let's see how good your memory is!<br>
+    Find all the matching emoji pairs.
+  </p>
 
-    <div class="decoration">♡ ❄ ♡</div>
+  <div class="subtitle">✧ Find your matching pairs ✧</div>
 
-    <a href="../index.html">← Back to the calendar</a>
-  </main>
+  <div class="stats">
+    <div class="stat">
+      MOVES
+      <strong id="moves">0</strong>
+    </div>
+
+    <div class="stat">
+      MATCHES
+      <strong id="matches">0 / 9</strong>
+    </div>
+
+    <div class="stat">
+      TIME
+      <strong id="timer">00:00</strong>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="message">
+    Find all 9 pairs, sweetheart ♡
+  </div>
+
+  <div class="buttons">
+    <button class="restart" onclick="restartGame()">
+      Play again ♡
+    </button>
+  </div>
+
+  <p class="note">
+    A little game for my favourite person.<br>
+    Don't worry, I still love you if you lose. :3
+  </p>
+
+  <a href="../index.html">← Back to the calendar</a>
+
+</div>
+
+<script>
+
+const emojis = [
+  "🥱", "🥱",
+  "🦇", "🦇",
+  "🕷️", "🕷️",
+  "😪", "😪",
+  "🫩", "🫩",
+  "😒", "😒",
+  "🧛🏿", "🧛🏿",
+  "🐦‍⬛", "🐦‍⬛",
+  "🏀", "🏀"
+];
+
+let cards = [];
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let moves = 0;
+let matches = 0;
+let seconds = 0;
+let timerInterval = null;
+let timerStarted = false;
+
+const grid = document.getElementById("grid");
+
+function shuffle(array) {
+
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+
+  }
+
+  return shuffled;
+}
+
+function createCards() {
+
+  grid.innerHTML = "";
+
+  cards = shuffle(emojis);
+
+  cards.forEach((emoji, index) => {
+
+    const card = document.createElement("button");
+
+    card.className = "card";
+    card.type = "button";
+    card.dataset.emoji = emoji;
+    card.dataset.index = index;
+    card.setAttribute("aria-label", "Hidden card");
+
+    card.innerHTML = '<span class="card-back">♡</span>';
+
+    card.addEventListener("click", () => flipCard(card));
+
+    grid.appendChild(card);
+
+  });
+
+}
+
+function startTimer() {
+
+  if (timerStarted) return;
+
+  timerStarted = true;
+
+  timerInterval = setInterval(() => {
+
+    seconds++;
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    document.getElementById("timer").textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(remainingSeconds).padStart(2, "0");
+
+  }, 1000);
+
+}
+
+function flipCard(card) {
+
+  if (
+    lockBoard ||
+    card === firstCard ||
+    card.classList.contains("revealed") ||
+    card.classList.contains("matched")
+  ) {
+    return;
+  }
+
+  startTimer();
+
+  card.classList.add("revealed");
+  card.textContent = card.dataset.emoji;
+  card.setAttribute("aria-label", card.dataset.emoji);
+
+  if (!firstCard) {
+
+    firstCard = card;
+    return;
+
+  }
+
+  secondCard = card;
+  moves++;
+
+  document.getElementById("moves").textContent = moves;
+
+  checkMatch();
+
+}
+
+function checkMatch() {
+
+  const isMatch =
+    firstCard.dataset.emoji === secondCard.dataset.emoji;
+
+  if (isMatch) {
+
+    firstCard.classList.remove("revealed");
+    secondCard.classList.remove("revealed");
+
+    firstCard.classList.add("matched");
+    secondCard.classList.add("matched");
+
+    firstCard.disabled = true;
+    secondCard.disabled = true;
+
+    matches++;
+
+    document.getElementById("matches").textContent =
+      matches + " / 9";
+
+    document.getElementById("message").textContent =
+      "Yay!! You found a pair! ♡";
+
+    resetTurn();
+
+    if (matches === 9) {
+      winGame();
+    }
+
+  } else {
+
+    lockBoard = true;
+
+    document.getElementById("message").textContent =
+      "Not quite! Try remembering where they were. ♡";
+
+    setTimeout(() => {
+
+      firstCard.classList.remove("revealed");
+      secondCard.classList.remove("revealed");
+
+      firstCard.innerHTML =
+        '<span class="card-back">♡</span>';
+
+      secondCard.innerHTML =
+        '<span class="card-back">♡</span>';
+
+      firstCard.setAttribute("aria-label", "Hidden card");
+      secondCard.setAttribute("aria-label", "Hidden card");
+
+      resetTurn();
+
+    }, 850);
+
+  }
+
+}
+
+function resetTurn() {
+
+  firstCard = null;
+  secondCard = null;
+  lockBoard = false;
+
+}
+
+function winGame() {
+
+  clearInterval(timerInterval);
+
+  document.getElementById("message").innerHTML =
+    "YOU DID IT!! 🥹♡<br>" +
+    "All 9 pairs found! I'm so proud of you.<br>" +
+    "Even your memory is adorable.";
+
+}
+
+function restartGame() {
+
+  clearInterval(timerInterval);
+
+  firstCard = null;
+  secondCard = null;
+  lockBoard = false;
+
+  moves = 0;
+  matches = 0;
+  seconds = 0;
+  timerStarted = false;
+
+  document.getElementById("moves").textContent = "0";
+  document.getElementById("matches").textContent = "0 / 9";
+  document.getElementById("timer").textContent = "00:00";
+
+  document.getElementById("message").textContent =
+    "Find all 9 pairs, sweetheart ♡";
+
+  createCards();
+
+}
+
+createCards();
+
+</script>
+
 </body>
 </html>
