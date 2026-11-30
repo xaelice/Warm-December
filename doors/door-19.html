@@ -1,92 +1,283 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>December 19th ♡</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch My Heart ❤️</title>
+<style>
+* { box-sizing: border-box; }
 
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: linear-gradient(135deg, #3b071e, #8b1648, #e34d83);
+  color: white;
+  text-align: center;
+}
 
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(160deg, #304b3d, #1c3027);
-      color: #f8f1e6;
-      font-family: Georgia, serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 25px;
-      box-sizing: border-box;
-    }
+h1 {
+  margin: 15px 0 5px;
+  font-size: 32px;
+}
 
-    .content {
-      max-width: 550px;
-      width: 100%;
-      padding: 40px 25px;
-      border: 1px solid rgba(212, 185, 142, 0.4);
-      background: rgba(248, 241, 230, 0.06);
-      border-radius: 6px;
-    }
+#stats {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 12px;
+}
 
-    .date {
-      color: #d4b98e;
-      letter-spacing: 4px;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
+#game {
+  position: relative;
+  height: 72vh;
+  margin: 10px;
+  border: 3px solid #ffc0d9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.10);
+  touch-action: none;
+}
 
-    h1 {
-      font-size: 42px;
-      font-weight: normal;
-      margin: 25px 0;
-    }
+.heart {
+  position: absolute;
+  font-size: 32px;
+  user-select: none;
+  pointer-events: none;
+}
 
-    .message {
-      font-family: 'Lora', serif;
-      font-size: 15px;
-      line-height: 2;
-      color: #f1e7d7;
-    }
+#basket {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 55px;
+  width: 75px;
+  height: 65px;
+}
 
-    .decoration {
-      color: #d4b98e;
-      letter-spacing: 8px;
-      margin: 30px 0;
-    }
+#overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(45,0,20,.88);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 5;
+}
 
-    a {
-      color: #d4b98e;
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 1px;
-    }
+button {
+  background: #ff8bb9;
+  color: #54112f;
+  border: none;
+  padding: 15px 28px;
+  border-radius: 30px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    a:hover {
-      color: #fff;
-    }
-  </style>
+p { line-height: 1.5; }
+
+</style>
 </head>
-
 <body>
-  <main class="content">
-    <p class="date">December 19th</p>
 
-    <h1>A little beginning ♡</h1>
+<h1>❤️ CATCH MY HEART ❤️</h1>
+<p>Prove you can catch all my love!</p>
 
-    <div class="decoration">✦ ✧ ✦</div>
+<div id="stats">
+  <span>❤️ <span id="score">0</span>/20</span>
+  <span>⏱️ <span id="time">30</span>s</span>
+  <span>💔 <span id="misses">0</span>/5</span>
+</div>
 
-    <p class="message">
-      Your first little surprise goes here.
-      <br><br>
-      I'll put something special here for you soon ( •̯́ ₃ •̯̀).
+<div id="game">
+  <div id="overlay">
+    <h1>HARD LEVEL 😈</h1>
+    <p>
+      Catch 20 hearts in 30 seconds!<br>
+      Don't miss more than 4!<br>
+      Use your finger or mouse to move the basket.
     </p>
+    <button onclick="startGame()">START MY LOVE CHALLENGE ❤️</button>
+  </div>
+  <div id="basket">🧺</div>
+</div>
 
-    <div class="decoration">♡ ❄ ♡</div>
+<script>
+const game = document.getElementById("game");
+const basket = document.getElementById("basket");
+const overlay = document.getElementById("overlay");
 
-    <a href="../index.html">← Back to the calendar</a>
-  </main>
+let score = 0;
+let misses = 0;
+let time = 30;
+let hearts = [];
+let playing = false;
+let speed = 3;
+let spawnTimer;
+let clockTimer;
+let animation;
+
+function moveBasket(x) {
+  const rect = game.getBoundingClientRect();
+  const width = basket.offsetWidth;
+  let pos = x - rect.left - width / 2;
+  pos = Math.max(0, Math.min(rect.width - width, pos));
+  basket.style.left = pos + "px";
+  basket.style.transform = "none";
+}
+
+game.addEventListener("pointermove", e => {
+  if (playing) moveBasket(e.clientX);
+});
+
+document.addEventListener("keydown", e => {
+  if (!playing) return;
+  let pos = parseFloat(basket.style.left || "0");
+  if (e.key === "ArrowLeft") pos -= 35;
+  if (e.key === "ArrowRight") pos += 35;
+  basket.style.left = Math.max(0, Math.min(
+    game.clientWidth - basket.offsetWidth, pos
+  )) + "px";
+  basket.style.transform = "none";
+});
+
+function startGame() {
+  score = 0;
+  misses = 0;
+  time = 30;
+  speed = 3;
+  hearts.forEach(h => h.el.remove());
+  hearts = [];
+  playing = true;
+
+  overlay.style.display = "none";
+  basket.style.left = "50%";
+  basket.style.transform = "translateX(-50%)";
+
+  updateStats();
+
+  spawnTimer = setInterval(createHeart, 420);
+  clockTimer = setInterval(() => {
+    time--;
+    speed += 0.12;
+    updateStats();
+    if (time <= 0) endGame();
+  }, 1000);
+
+  animate();
+}
+
+function createHeart() {
+  if (!playing) return;
+
+  const el = document.createElement("div");
+  el.className = "heart";
+  el.textContent = Math.random() > 0.2 ? "❤️" : "💖";
+
+  let x = Math.random() * (game.clientWidth - 40);
+  el.style.left = x + "px";
+  el.style.top = "-40px";
+
+  game.appendChild(el);
+
+  hearts.push({
+    el,
+    x,
+    y: -40,
+    speed: speed + Math.random() * 2
+  });
+}
+
+function animate() {
+  if (!playing) return;
+
+  const basketX = basket.offsetLeft;
+  const basketY = basket.offsetTop;
+  const basketWidth = basket.offsetWidth;
+
+  hearts.forEach((h, i) => {
+    h.y += h.speed;
+    h.el.style.top = h.y + "px";
+
+    if (
+      h.y + 35 >= basketY &&
+      h.y <= basketY + basket.offsetHeight &&
+      h.x + 30 >= basketX &&
+      h.x <= basketX + basketWidth
+    ) {
+      score++;
+      h.el.remove();
+      hearts.splice(i, 1);
+      updateStats();
+      if (score >= 20) {
+        endGame(true);
+        return;
+      }
+    } else if (h.y > game.clientHeight) {
+      misses++;
+      h.el.remove();
+      hearts.splice(i, 1);
+      updateStats();
+
+      if (misses >= 5) {
+        endGame();
+        return;
+      }
+    }
+  });
+
+  animation = requestAnimationFrame(animate);
+}
+
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("time").textContent = time;
+  document.getElementById("misses").textContent = misses;
+}
+
+function endGame(won = false) {
+  if (!playing) return;
+  playing = false;
+
+  clearInterval(spawnTimer);
+  clearInterval(clockTimer);
+  cancelAnimationFrame(animation);
+
+  overlay.style.display = "flex";
+
+  if (won) {
+    overlay.innerHTML = `
+      <h1>YOU CAUGHT MY HEART! 💍❤️</h1>
+      <p>
+        You did it, my love! 🥹<br><br>
+        But there's one thing you should know...<br>
+        You don't need to catch my heart.<br>
+        You already have it. Forever. ❤️<br><br>
+        Merry Christmas, my favourite person! 🎄
+      </p>
+      <button onclick="startGame()">PLAY AGAIN 💕</button>
+    `;
+  } else {
+    overlay.innerHTML = `
+      <h1>OH NOOO! 💔</h1>
+      <p>
+        You caught ${score} hearts!<br>
+        Looks like you'll have to try again<br>
+        to win all of my love 😘
+      </p>
+      <button onclick="startGame()">TRY AGAIN ❤️</button>
+    `;
+  }
+}
+</script>
+
 </body>
 </html>
