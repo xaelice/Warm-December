@@ -1,92 +1,505 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>December 17th ♡</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Sudoku ♡</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
 
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(160deg, #304b3d, #1c3027);
-      color: #f8f1e6;
-      font-family: Georgia, serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 25px;
-      box-sizing: border-box;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    .content {
-      max-width: 550px;
-      width: 100%;
-      padding: 40px 25px;
-      border: 1px solid rgba(212, 185, 142, 0.4);
-      background: rgba(248, 241, 230, 0.06);
-      border-radius: 6px;
-    }
+body {
+  margin: 0;
+  padding: 30px 14px;
+  background: #26372c;
+  color: #f7f0e5;
+  font-family: 'Lora', serif;
+}
 
-    .date {
-      color: #d4b98e;
-      letter-spacing: 4px;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
+.game {
+  max-width: 480px;
+  margin: 15px auto;
+  padding: 24px 16px;
+  background: #35483a;
+  border: 1px solid #c9aa79;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+}
 
-    h1 {
-      font-size: 42px;
-      font-weight: normal;
-      margin: 25px 0;
-    }
+h1 {
+  text-align: center;
+  color: #d8bd91;
+  font-size: 27px;
+  font-weight: 500;
+}
 
-    .message {
-      font-family: 'Lora', serif;
-      font-size: 15px;
-      line-height: 2;
-      color: #f1e7d7;
-    }
+.intro {
+  text-align: center;
+  line-height: 1.8;
+  font-size: 14px;
+}
 
-    .decoration {
-      color: #d4b98e;
-      letter-spacing: 8px;
-      margin: 30px 0;
-    }
+.level {
+  text-align: center;
+  color: #d8bd91;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 20px 0;
+}
 
-    a {
-      color: #d4b98e;
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 1px;
-    }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: 100%;
+  max-width: 330px;
+  margin: 25px auto;
+  border: 2px solid #c9aa79;
+}
 
-    a:hover {
-      color: #fff;
-    }
-  </style>
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid #8b927f;
+}
+
+.cell:nth-child(6n + 3) {
+  border-right: 2px solid #c9aa79;
+}
+
+.cell:nth-child(n + 7):nth-child(-n + 12),
+.cell:nth-child(n + 19):nth-child(-n + 24),
+.cell:nth-child(n + 31):nth-child(-n + 36) {
+  border-bottom: 2px solid #c9aa79;
+}
+
+.cell input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  text-align: center;
+  background: #26372c;
+  color: #f7f0e5;
+  font-size: clamp(15px, 5vw, 20px);
+  font-family: inherit;
+  padding: 0;
+  border-radius: 0;
+}
+
+.cell input:focus {
+  background: #52634e;
+}
+
+.cell input:disabled {
+  background: #813e48;
+  color: #fff8ee;
+  font-weight: bold;
+  opacity: 1;
+}
+
+.cell input.correct {
+  background: #42634b;
+  color: white;
+}
+
+.cell input.incorrect {
+  background: #813e48;
+  color: white;
+}
+
+.stats {
+  text-align: center;
+  color: #d8bd91;
+  font-size: 12px;
+  margin: 15px 0;
+}
+
+.progress {
+  height: 5px;
+  max-width: 280px;
+  margin: 12px auto 20px;
+  background: #26372c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #c9aa79;
+  transition: width 0.3s;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 12px 17px;
+  border: none;
+  border-radius: 25px;
+  background: #813e48;
+  color: #fff8ee;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+button.secondary {
+  background: #604d40;
+}
+
+button.hint {
+  background: #b08a59;
+  color: #26372c;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+#message {
+  text-align: center;
+  line-height: 1.8;
+  margin-top: 20px;
+  color: #e3c99c;
+  font-size: 13px;
+  min-height: 24px;
+}
+
+.note {
+  text-align: center;
+  color: #c9aa79;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 18px;
+  opacity: 0.85;
+}
+
+a {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #d8bd91;
+  font-size: 13px;
+}
+
+</style>
 </head>
 
 <body>
-  <main class="content">
-    <p class="date">December 17th</p>
 
-    <h1>A little beginning ♡</h1>
+<div class="game">
 
-    <div class="decoration">✦ ✧ ✦</div>
+  <h1>A little Sudoku ♡</h1>
 
-    <p class="message">
-      Your first little surprise goes here.
-      <br><br>
-      I'll put something special here for you soon ( •̯́ ₃ •̯̀).
-    </p>
+  <p class="intro">
+    A little brain challenge for you again.<br>
+    Take your time, sweetheart.
+  </p>
 
-    <div class="decoration">♡ ❄ ♡</div>
+  <div class="level">✧ Medium difficulty ✧</div>
 
-    <a href="../index.html">← Back to the calendar</a>
-  </main>
+  <p class="intro">
+    Fill in the empty squares using numbers 1–6.<br>
+    Each row, column and 2×3 box must contain
+    every number exactly once.
+  </p>
+
+  <div class="stats" id="stats">
+    0 / 18 squares completed
+  </div>
+
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="buttons">
+    <button onclick="checkAnswers()">Check my answers ♡</button>
+
+    <button class="hint" onclick="giveHint()">Need a hint?</button>
+
+    <button class="secondary" onclick="clearAnswers()">
+      Start again
+    </button>
+  </div>
+
+  <p id="message"></p>
+
+  <p class="note">
+    No rush. Even the hardest puzzles have a solution.<br>
+    And I'm always cheering for you. ♡
+  </p>
+
+  <a href="../index.html">← Back to the calendar</a>
+
+</div>
+
+<script>
+
+const puzzle = [
+  [1, 0, 0, 4, 0, 6],
+  [0, 5, 0, 0, 2, 0],
+  [0, 3, 4, 0, 6, 0],
+  [5, 0, 0, 2, 0, 4],
+  [0, 4, 5, 0, 1, 0],
+  [6, 0, 2, 0, 0, 5]
+];
+
+const solution = [
+  [1, 2, 3, 4, 5, 6],
+  [4, 5, 6, 1, 2, 3],
+  [2, 3, 4, 5, 6, 1],
+  [5, 6, 1, 2, 3, 4],
+  [3, 4, 5, 6, 1, 2],
+  [6, 1, 2, 3, 4, 5]
+];
+
+const grid = document.getElementById("grid");
+const total = 18;
+
+let gameWon = false;
+
+function createGrid() {
+
+  grid.innerHTML = "";
+
+  puzzle.forEach((row, r) => {
+
+    row.forEach((number, c) => {
+
+      const box = document.createElement("div");
+      box.className = "cell";
+
+      const input = document.createElement("input");
+
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 1;
+
+      input.dataset.row = r;
+      input.dataset.col = c;
+
+      if (number !== 0) {
+
+        input.value = number;
+        input.disabled = true;
+
+      } else {
+
+        input.addEventListener("input", () => {
+
+          input.value = input.value.replace(/[^1-6]/g, "");
+
+          input.classList.remove("correct", "incorrect");
+
+          updateProgress();
+
+          document.getElementById("message").textContent = "";
+
+        });
+
+      }
+
+      box.appendChild(input);
+      grid.appendChild(box);
+
+    });
+
+  });
+
+  updateProgress();
+
+}
+
+function updateProgress() {
+
+  const inputs = document.querySelectorAll(".cell input:not(:disabled)");
+
+  let filled = 0;
+
+  inputs.forEach(input => {
+    if (input.value !== "") filled++;
+  });
+
+  document.getElementById("stats").textContent =
+    filled + " / " + total + " squares completed";
+
+  document.getElementById("progress").style.width =
+    (filled / total * 100) + "%";
+
+}
+
+function checkAnswers() {
+
+  const inputs = document.querySelectorAll(".cell input");
+
+  let correct = 0;
+  let empty = 0;
+  let incorrect = 0;
+
+  inputs.forEach(input => {
+
+    const r = Number(input.dataset.row);
+    const c = Number(input.dataset.col);
+
+    if (puzzle[r][c] !== 0) return;
+
+    input.classList.remove("correct", "incorrect");
+
+    if (input.value === "") {
+
+      empty++;
+
+    } else if (Number(input.value) === solution[r][c]) {
+
+      correct++;
+      input.classList.add("correct");
+
+    } else {
+
+      incorrect++;
+      input.classList.add("incorrect");
+
+    }
+
+  });
+
+  const message = document.getElementById("message");
+
+  if (correct === total) {
+
+    gameWon = true;
+
+    message.textContent =
+      "YOU DID IT!! Sudoku champion!! I'm SO proud of you ♡ ✨";
+
+  } else {
+
+    message.textContent =
+      correct + " / " + total + " correct! " +
+      (empty > 0
+        ? "You still have " + empty + " empty squares. "
+        : "") +
+      (incorrect > 0
+        ? "Some numbers need another look. You've got this! ♡"
+        : "Keep going, you're doing great! ♡");
+
+  }
+
+}
+
+function giveHint() {
+
+  if (gameWon) return;
+
+  const inputs = Array.from(
+    document.querySelectorAll(".cell input:not(:disabled)")
+  );
+
+  const emptyCells = inputs.filter(input => {
+
+    const r = Number(input.dataset.row);
+    const c = Number(input.dataset.col);
+
+    return input.value === "" ||
+      Number(input.value) !== solution[r][c];
+
+  });
+
+  if (emptyCells.length === 0) return;
+
+  const input = emptyCells[
+    Math.floor(Math.random() * emptyCells.length)
+  ];
+
+  const r = Number(input.dataset.row);
+  const c = Number(input.dataset.col);
+
+  input.value = solution[r][c];
+
+  input.classList.remove("incorrect");
+  input.classList.add("correct");
+
+  updateProgress();
+
+  document.getElementById("message").textContent =
+    "A little help from me ♡ One number closer!";
+
+  checkVictory();
+
+}
+
+function checkVictory() {
+
+  const inputs = document.querySelectorAll(".cell input");
+
+  let allCorrect = true;
+
+  inputs.forEach(input => {
+
+    const r = Number(input.dataset.row);
+    const c = Number(input.dataset.col);
+
+    if (Number(input.value) !== solution[r][c]) {
+      allCorrect = false;
+    }
+
+  });
+
+  if (allCorrect) {
+
+    gameWon = true;
+
+    document.getElementById("message").textContent =
+      "YOU DID IT!! Sudoku champion!! I'm SO proud of you ♡ ✨";
+
+  }
+
+}
+
+function clearAnswers() {
+
+  gameWon = false;
+
+  document.querySelectorAll(".cell input").forEach(input => {
+
+    if (!input.disabled) {
+
+      input.value = "";
+      input.classList.remove("correct", "incorrect");
+
+    }
+
+  });
+
+  document.getElementById("message").textContent = "";
+
+  updateProgress();
+
+}
+
+createGrid();
+
+</script>
+
 </body>
 </html>
