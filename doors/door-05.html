@@ -132,43 +132,48 @@
     <p id="result"></p>
   </div>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQC60lSBofZPQZc5eo5yJkdX2yZd4Hfx3AMmTLiyMWRNY9lWw7ZAYrfQ-nakbmIcFgTQ/exec";
 
-    document.getElementById("quizForm").addEventListener("submit", async function(e) {
-      e.preventDefault();
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQC60lSBofZPQZc5eo5yJkdX2yZd4Hfx3AMmTLiyMWRNY9lWw7ZAYrfQ-nakbmIcFgTQ/exec";
 
-      const button = document.querySelector("button");
-      const result = document.getElementById("result");
+  document.getElementById("quizForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-      const data = {
-        quiz: "The Alice Test",
-        question1: document.querySelector('input[name="q1"]:checked').value,
-        question2: document.querySelector('input[name="q2"]:checked').value
-      };
+    const button = document.querySelector("button");
+    const result = document.getElementById("result");
 
-      button.disabled = true;
-      result.textContent = "Sending your answers... ♡";
+    const data = {
+      quiz: "The Alice Test",
+      question1: document.querySelector('input[name="q1"]:checked').value,
+      question2: document.querySelector('input[name="q2"]:checked').value,
+      question3: document.querySelector('input[name="q3"]:checked').value,
+      question4: document.querySelector('input[name="q4"]:checked').value,
+      question5: document.querySelector('input[name="q5"]:checked').value,
+      question6: document.querySelector('input[name="q6"]:checked').value
+    };
 
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(data)
-        });
+    button.disabled = true;
+    result.textContent = "Sending your answers... ♡";
 
-        result.textContent = "Thank you for playing! ♡";
-        document.getElementById("quizForm").reset();
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(data)
+      });
 
-      } catch (error) {
-        result.textContent = "Something went wrong. Please try again!";
-        button.disabled = false;
-      }
-    });
-  </script>
+      result.textContent = "Thank you for playing! ♡";
+      document.getElementById("quizForm").reset();
+
+    } catch (error) {
+      result.textContent = "Something went wrong. Please try again!";
+      button.disabled = false;
+    }
+  });
+</script>
 
 </body>
 </html>
