@@ -61,77 +61,67 @@
     <h1>Pick one ♡</h1>
     <p>Extremely hard version.</p>
 
-    <form id="quizForm">
+   
+<form id="quizForm">
 
-      <div class="question">
-        <p><strong>1. Have the ability to pause time whenever we're together OR rewind any memory?</strong></p>
+  <div class="question">
+    <p><strong>1. Have the ability to pause time whenever we're together OR rewind any memory?</strong></p>
+    <label><input type="radio" name="q1" value="Have the ability to pause time whenever we're together" required>
+      Have the ability to pause time whenever we're together</label>
+    <label><input type="radio" name="q1" value="Rewind any memory">
+      Rewind any memory</label>
+  </div>
 
-        <label><input type="radio" name="q1" value="Have the ability to pause time whenever we're together" required>
-          Have the ability to pause time whenever we're together</label>
+  <div class="question">
+    <p><strong>2. Spend a day with me but I'm not allowed to speak OR spend a day texting me but we can't meet?</strong></p>
+    <label><input type="radio" name="q2" value="Spend a day with me but I'm not allowed to speak" required>
+      Spend a day with me but I'm not allowed to speak</label>
+    <label><input type="radio" name="q2" value="Spend a day texting me but we can't meet">
+      Spend a day texting me but we can't meet</label>
+  </div>
 
-        <label><input type="radio" name="q1" value="Rewind any memory">
-          Rewind any memory</label>
-      </div>
+  <div class="question">
+    <p><strong>3. Would you rather know every single thing I think about you OR every single thing I dream about?</strong></p>
+    <label><input type="radio" name="q3" value="Know every single thing I think about you" required>
+      Know every single thing I think about you</label>
+    <label><input type="radio" name="q3" value="Know every single thing I dream about">
+      Know every single thing I dream about</label>
+  </div>
 
-      <div class="question">
-        <p><strong>2. Spend a day with me but I'm not allowed to speak OR spend a day texting me but we can't meet?</strong></p>
+  <div class="question">
+    <p><strong>4. Have me fall asleep on your shoulder every night OR wake up next to me every morning?</strong></p>
+    <label><input type="radio" name="q4" value="Have me fall asleep on your shoulder every night" required>
+      Have me fall asleep on your shoulder every night</label>
+    <label><input type="radio" name="q4" value="Wake up next to me every morning">
+      Wake up next to me every morning</label>
+  </div>
 
-        <label><input type="radio" name="q2" value="Spend a day with me but I'm not allowed to speak" required>
-          Spend a day with me but I'm not allowed to speak</label>
+  <div class="question">
+    <p><strong>5. Know that every version of me in every universe would find you OR know that in this universe we chose each other entirely by chance?</strong></p>
+    <label><input type="radio" name="q5" value="Know that every version of me in every universe would find you" required>
+      Know that every version of me in every universe would find you</label>
+    <label><input type="radio" name="q5" value="Know that in this universe we chose each other entirely by chance">
+      Know that in this universe we chose each other entirely by chance</label>
+  </div>
 
-        <label><input type="radio" name="q2" value="Spend a day texting me but we can't meet">
-          Spend a day texting me but we can't meet</label>
-      </div>
+  <div class="question">
+    <p><strong>6. Would you rather...</strong></p>
+    <label><input type="radio" name="q6" value="Always find your way back to each other" required>
+      Always find your way back to each other</label>
+    <label><input type="radio" name="q6" value="Never have to find each other because you never get lost">
+      Never have to find each other because you never get lost</label>
+  </div>
 
-       <div class="question">
-        <p><strong>3. Would you rather know every single thing I think about you OR every single thing I dream about?</strong></p>
+  <p style="font-size:12px; opacity:0.8;">
+    Your answers will be saved as part of this December project ♡
+  </p>
 
-        <label><input type="radio" name="q2" value="Know every single thing I think about you" required>
-          Know every single thing I think about you</label>
+  <button type="submit">Submit my answers ♡</button>
 
-        <label><input type="radio" name="q2" value="Know every single thing I dream about">
-          Know every single thing I dream about</label>
-      </div>
-
-       <div class="question">
-        <p><strong>4. Have me fall asleep on your shoulder every night OR wake up next to me every morning?</strong></p>
-
-        <label><input type="radio" name="q2" value="Have me fall asleep on your shoulder every night" required>
-         Have me fall asleep on your shoulder every night</label>
-
-        <label><input type="radio" name="q2" value="Wake up next to me every morning">
-          Wake up next to me every morning</label>
-      </div>
-
-      <div class="question">
-        <p><strong>5. Know that every version of me in every universe would find you OR know that in this universe we chose each other entirely by chance?</strong></p>
-
-        <label><input type="radio" name="q2" value="Know that every version of me in every universe would find you" required>
-         Know that every version of me in every universe would find you</label>
-
-        <label><input type="radio" name="q2" value="Know that in this universe we chose each other entirely by chance">
-          Know that in this universe we chose each other entirely by chance</label>
-      </div>
-
-       <div class="question">
-        <p><strong>6. Would you rather...</strong></p>
-
-        <label><input type="radio" name="q2" value="Always find your way back to each other" required>
-        Always find your way back to each other</label>
-
-        <label><input type="radio" name="q2" value=" Never have to find each other because you never get lost">
-         Never have to find each other because you never get lost</label>
-         
-      <p style="font-size:12px; opacity:0.8;">
-        Your answers will be saved as part of this December project ♡
-      </p>
-
-      <button type="submit">Submit my answers ♡</button>
-    </form>
+</form>
 
     <p id="result"></p>
   </div>
-
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQC60lSBofZPQZc5eo5yJkdX2yZd4Hfx3AMmTLiyMWRNY9lWw7ZAYrfQ-nakbmIcFgTQ/exec";
@@ -142,15 +132,17 @@
     const button = document.querySelector("button");
     const result = document.getElementById("result");
 
-    const data = {
-      quiz: "The Alice Test",
-      question1: document.querySelector('input[name="q1"]:checked').value,
-      question2: document.querySelector('input[name="q2"]:checked').value,
-      question3: document.querySelector('input[name="q3"]:checked').value,
-      question4: document.querySelector('input[name="q4"]:checked').value,
-      question5: document.querySelector('input[name="q5"]:checked').value,
-      question6: document.querySelector('input[name="q6"]:checked').value
-    };
+    
+const data = {
+  quiz: "The Alice Test",
+  question1: document.querySelector('input[name="q1"]:checked').value,
+  question2: document.querySelector('input[name="q2"]:checked').value,
+  question3: document.querySelector('input[name="q3"]:checked').value,
+  question4: document.querySelector('input[name="q4"]:checked').value,
+  question5: document.querySelector('input[name="q5"]:checked').value,
+  question6: document.querySelector('input[name="q6"]:checked').value
+};
+
 
     button.disabled = true;
     result.textContent = "Sending your answers... ♡";
